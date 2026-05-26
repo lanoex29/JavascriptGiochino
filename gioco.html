@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Gioco Dei Numeri Range Dinamico</title>
+    <style>
+        body { font-family: sans-serif; display: flex; padding: 20px; flex-direction: column; align-items: center; }
+        .container { display: flex; width: 100%; max-width: 800px; border-top: 1px solid #ccc; padding-top: 20px; }
+        .gioco { flex: 1; text-align: center; border-right: 1px solid #ccc; padding: 10px; }
+        .cronologia { flex: 1; padding-left: 20px; }
+        #setup { text-align: center; margin-bottom: 20px; padding: 20px; background: #f9f9f9; border-radius: 10px; }
+        .alto { color: red; }
+        .basso { color: blue; }
+        .vittoria { color: green; font-weight: bold; }
+        .nascosto { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div id="setup">
+        <h2>Impostazioni Gioco</h2>
+        <p>Scegli il numero massimo (max 1000):</p>
+        <input type="number" id="rangeMax" value="100" min="2" max="1000">
+        <button onclick="iniziaPartita()">Inizia Gioco</button>
+    </div>
+
+    <div id="areaGioco" class="container nascosto">
+        <div class="gioco">
+            <h1 id="titoloGioco">Indovina!</h1>
+            <p id="istruzioni"></p>
+            
+            <input type="number" id="inputNumero" min="1">
+            <button onclick="gioca()">Verifica</button>
+            
+            <p id="messaggio"></p>
+            <button id="btnReset" onclick="reset()" style="display:none">Cambia Range / Esci</button>
+        </div>
+
+        <div class="cronologia">
+            <h3>I tuoi tentativi:</h3>
+            <ul id="listaTentativi"></ul>
+        </div>
+    </div>
+
+    <script>
+        let numeroSegreto;
+        let maxScelto;
+
+        function iniziaPartita() {
+            maxScelto = parseInt(document.getElementById("rangeMax").value);
+
+            if (isNaN(maxScelto) || maxScelto < 2 || maxScelto > 1000) {
+                alert("Inserisci un numero tra 2 e 1000");
+                return;
+            }
+
+            numeroSegreto = Math.floor(Math.random() * maxScelto) + 1;
+            
+            // Imposta il limite massimo dinamico per l'input di gioco
+            document.getElementById("inputNumero").max = maxScelto;
+            document.getElementById("istruzioni").innerText = "Inserisci un numero tra 1 e " + maxScelto;
+            
+            document.getElementById("setup").classList.add("nascosto");
+            document.getElementById("areaGioco").classList.remove("nascosto");
+        }
+
+        function gioca() {
+            let input = document.getElementById("inputNumero");
+            let messaggio = document.getElementById("messaggio");
+            let lista = document.getElementById("listaTentativi");
+            let valore = parseInt(input.value);
+
+            // Controllo che il numero non superi il massimo impostato e non sia negativo
+            if (isNaN(valore) || valore < 1 || valore > maxScelto) {
+                messaggio.innerText = " Errore! Inserisci un numero tra 1 e " + maxScelto;
+                messaggio.style.color = "orange";
+                return;
+            }
+
+            messaggio.style.color = "black";
+            let riga = document.createElement("li");
+
+            if (valore == numeroSegreto) {
+                messaggio.innerHTML = "<b>CORRETTO!</b>";
+                riga.innerHTML = valore + "  COMPLIMENTI HAI INDOVINATO! ";
+                riga.className = "vittoria";
+                document.getElementById("inputNumero").disabled = true;
+                document.getElementById("btnReset").style.display = "inline-block";
+            } else if (valore < numeroSegreto) {
+                messaggio.innerText = "Più ALTO +";
+                riga.innerHTML = valore + " Troppo basso -";
+                riga.className = "basso";
+            } else {
+                messaggio.innerText = "Più BASSO -";
+                riga.innerHTML = valore + " Troppo alto +";
+                riga.className = "alto";
+            }
+
+            lista.prepend(riga);
+            input.value = "";
+            input.focus();
+        }
+
+        function reset() {
+            location.reload();
+        }
+    </script>
+
+</body>
+</html>
